@@ -15,6 +15,8 @@ import (
 // section 5). Its variables keep the names, defaults and meaning they have for the API service,
 // and CHECK_CONCURRENCY sizes the scheduler's check pool. It needs no Redis.
 type Config struct {
+	DBSSLMode string `env:"DB_SSLMODE" validate:"oneof=disable allow prefer require verify-ca verify-full" default:"disable"`
+
 	// Server configuration
 	Port      string `env:"SERVER_PORT" validate:"required,port" default:"8034"`
 	ClientURL string `env:"CLIENT_URL" validate:"url" default:"http://localhost:3000"`
@@ -142,6 +144,8 @@ func Validate(cfg *Config) error {
 
 	// Validate database-specific requirements
 	dbConfig := &config.DBConfig{
+		DBSSLMode: cfg.DBSSLMode,
+
 		DBHost: cfg.DBHost,
 		DBPort: cfg.DBPort,
 		DBName: cfg.DBName,
@@ -229,6 +233,8 @@ func (c *Config) RedisSettings() []string {
 // no Redis settings and no probe bootstrap token, which single mode doesn't use.
 func (c *Config) ToInternalConfig() *config.Config {
 	return &config.Config{
+		DBSSLMode: c.DBSSLMode,
+
 		Port:                         c.Port,
 		ClientURL:                    c.ClientURL,
 		DBHost:                       c.DBHost,

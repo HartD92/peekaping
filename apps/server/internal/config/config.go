@@ -14,6 +14,8 @@ import (
 )
 
 type DBConfig struct {
+	DBSSLMode string `env:"DB_SSLMODE" validate:"oneof=disable allow prefer require verify-ca verify-full" default:"disable"`
+
 	DBHost string `env:"DB_HOST"`                           // validated in validateCustomRules
 	DBPort string `env:"DB_PORT"`                           // validated in validateCustomRules
 	DBName string `env:"DB_NAME" validate:"required,min=1"` // validated in validateCustomRules
@@ -23,6 +25,8 @@ type DBConfig struct {
 }
 
 type Config struct {
+	DBSSLMode string `env:"DB_SSLMODE" validate:"oneof=disable allow prefer require verify-ca verify-full" default:"disable"`
+
 	Port      string `env:"SERVER_PORT" validate:"required,port" default:"8034"`
 	ClientURL string `env:"CLIENT_URL" validate:"url" default:"http://localhost:3000"`
 
@@ -304,6 +308,14 @@ func formatValidationError(err validator.FieldError) string {
 	default:
 		return fmt.Sprintf("%s failed validation: %s", field, tag)
 	}
+}
+
+// PostgresSSLMode preserves the pre-TLS default for configurations built without LoadConfig.
+func PostgresSSLMode(mode string) string {
+	if mode == "" {
+		return "disable"
+	}
+	return mode
 }
 
 func ValidateDatabaseCustomRules(config *DBConfig) error {
