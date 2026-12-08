@@ -13,6 +13,8 @@ import (
 
 // Config defines the configuration schema for the API service
 type Config struct {
+	DBSSLMode string `env:"DB_SSLMODE" validate:"oneof=disable allow prefer require verify-ca verify-full" default:"disable"`
+
 	// Server configuration
 	Port      string `env:"SERVER_PORT" validate:"required,port" default:"8034"`
 	ClientURL string `env:"CLIENT_URL" validate:"url" default:"http://localhost:3000"`
@@ -130,6 +132,8 @@ func Validate(cfg *Config) error {
 
 	// Validate database-specific requirements
 	dbConfig := &config.DBConfig{
+		DBSSLMode: cfg.DBSSLMode,
+
 		DBHost: cfg.DBHost,
 		DBPort: cfg.DBPort,
 		DBName: cfg.DBName,
@@ -198,6 +202,8 @@ func Validate(cfg *Config) error {
 // This is needed for backward compatibility with existing code
 func (c *Config) ToInternalConfig() *config.Config {
 	return &config.Config{
+		DBSSLMode: c.DBSSLMode,
+
 		Port:                         c.Port,
 		ClientURL:                    c.ClientURL,
 		DBHost:                       c.DBHost,
